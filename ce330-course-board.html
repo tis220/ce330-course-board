@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>CE 330 Course Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the lecture's "Schedule + Reminders" slide, grown into a semester feed students open every day.
+   IDEA: a semester strip (six module colors, exam flags, a "you are here" pin) over a stack of week cards.
+   PICTURE: the strip and this week's card, lit in the current module's color; each lesson is a row with its activities beside it.
+   COLOR and TYPE: the slide deck's module colors on white; Roboto Black headings like the slides.
+   LAYOUT: strip sticks to the top; week cards left, detail panel right; stacks under 960px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2f2f3,#131416);--surface:light-dark(#fff,#1c1e21);--ink:light-dark(#333,#e9e9ea);
+  --muted:light-dark(#6a6a6a,#a6a8ac);--line:light-dark(#e3e3e5,#30333a);--soft:light-dark(#f6f6f7,#22252a);
+  --m1:light-dark(#7030A0,#b88ae0);--m2:light-dark(#444444,#a9a9a9);--m3:light-dark(#0070C0,#5eb0f0);
+  --m4:light-dark(#E8601A,#ff9a5c);--m5:light-dark(#50708F,#93b2d2);--m6:light-dark(#00A04A,#4fd48a);--ex:light-dark(#D80000,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:120px}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg.ic{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+header{background:color-mix(in srgb,var(--hm,var(--m1)) 50%,var(--surface));color:var(--ink);padding:20px max(3vw,16px) 18px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+header .crs{font-weight:500;font-size:14px;opacity:.92}
+h1{font:900 clamp(30px,4.4vw,44px)/1.05 Roboto,sans-serif;margin:4px 0 2px;letter-spacing:-.01em}
+header .sub{font-size:14px;opacity:.92}
+.jump{background:var(--surface);color:var(--ink);border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
+
+/* semester strip */
+.strip{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:10px max(3vw,16px) 8px;box-shadow:0 4px 14px -10px rgba(0,0,0,.35)}
+.track{display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:3px;position:relative}
+.seg{height:30px;border:0;border-radius:4px;background:color-mix(in oklab,var(--m) 16%,var(--surface));cursor:pointer;position:relative;padding:0;font-size:11px;font-weight:700;color:var(--m)}
+.seg.past{background:color-mix(in srgb,var(--m) 35%,var(--surface));color:color-mix(in oklab,var(--m) 55%,#111)}
+.seg.cur{background:color-mix(in srgb,var(--m) 60%,var(--surface));color:var(--ink);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--m)}
+.seg.vis{outline:2px solid var(--ink);outline-offset:1px}
+.seg .fl{position:absolute;top:-6px;right:-3px;width:14px;height:14px;border-radius:50%;background:var(--ex);color:#fff;font-size:9px;line-height:14px;border:2px solid var(--surface)}
+.seg .pin{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-size:10.5px;color:var(--m);white-space:nowrap;font-weight:900}
+.mods{display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:3px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.mods > *{border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;padding:0;line-height:1.2;overflow-wrap:break-word;hyphens:auto;border-top:2px solid var(--m);padding-top:3px;color:var(--m);font-weight:700}
+.strip.pinned .mods{display:none}
+@media(max-width:600px){.seg{height:24px;font-size:0}.seg.cur{font-size:10px}.mods{display:none}}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;padding:20px max(3vw,16px) 28px;align-items:start}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px;font-size:13px;color:var(--muted)}
+.tools button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:36px;font-weight:500}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.feed{display:grid;gap:14px}
+.modhd{display:flex;align-items:baseline;gap:10px;margin:14px 2px -4px;color:var(--m)}
+.modhd b{font:900 20px/1.1 Roboto,sans-serif}
+.mt{border:0;background:transparent;padding:0;color:inherit;cursor:pointer;text-align:left;font:inherit}
+.mt:hover b,.modhd.msel b{text-decoration:underline;text-decoration-color:var(--m);text-underline-offset:5px}
+.objs{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px}
+.objs li{display:grid;grid-template-columns:40px 1fr;gap:8px;line-height:1.4}
+.objs b{color:var(--pm);font-variant-numeric:tabular-nums}
+.cpt{border:1.5px solid color-mix(in srgb,var(--pm) 35%,var(--surface));background:color-mix(in srgb,var(--pm) 8%,var(--surface));border-radius:999px;padding:5px 11px;font-size:13px}
+.chips button small{font-weight:700;opacity:.75;margin-left:4px}
+.modhd span{color:var(--muted);font-size:13px}
+
+/* week card */
+.wc{background:var(--surface);border:1px solid var(--line);border-radius:12px;border-left:6px solid var(--m);overflow:hidden}
+.wc.cur{box-shadow:0 0 0 2px var(--m),0 10px 24px -14px rgba(0,0,0,.4)}
+.wh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:14px 16px 10px;cursor:default}
+.wh h2{font:900 22px/1.1 Roboto,sans-serif;margin:0}
+.wt{border:0;background:transparent;padding:0;cursor:pointer;color:inherit;text-align:left}
+.wt:hover h2{text-decoration:underline;text-decoration-color:var(--m);text-underline-offset:4px}
+.wc.wsel{box-shadow:0 0 0 3px var(--m)}
+.wc.wsel .wh{background:color-mix(in srgb,var(--m) 9%,var(--surface))}
+.seg.wsel{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.wh .dt{color:var(--muted);font-size:14px}
+.tag{font-size:12px;font-weight:700;color:#fff;background:var(--m);border-radius:999px;padding:2px 10px}
+.duebar{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+.duebar b{color:var(--ex)}
+.tog{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;padding:6px 8px;min-height:36px}
+.sum{padding:0 16px 14px;color:var(--muted);font-size:13.5px}
+.wc.closed .rows{display:none}.wc:not(.closed) .sum{display:none}
+.rows{display:grid}
+.lr{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.lr.today{background:color-mix(in srgb,var(--m) 9%,var(--surface))}
+.lr .d{font-size:12.5px;color:var(--muted);line-height:1.2;font-variant-numeric:tabular-nums}
+.lr .d b{display:block;color:var(--ink);font-size:14px}
+.lr.today .d b::after{content:" · today";color:var(--m)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.nolec{color:var(--muted);font-weight:700;font-size:14px}
+@media(max-width:640px){.lr{grid-template-columns:56px minmax(0,1fr)}.lr .acts{grid-column:2}}
+
+/* buttons */
+.it{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--m);background:color-mix(in srgb,var(--m) 11%,var(--surface));border-radius:8px;padding:6px 10px;min-height:38px;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left;transition:opacity .15s,transform .15s}
+.it:hover{background:color-mix(in srgb,var(--m) 22%,var(--surface))}
+.it.lec{border-color:transparent;background:var(--soft);font-weight:500;width:100%}
+.it.lec .n{font-weight:900;color:var(--m);min-width:30px}
+.it.done:not(.lec){background:var(--surface);font-weight:500}
+.it.st-small{font-weight:500;min-height:34px;padding:4px 9px;font-size:12.5px}
+.it.st-exam{background:var(--ex);border-color:var(--ex);color:#fff}
+.it.st-exam.done{background:var(--surface);color:var(--ex)}
+.it .sm{font-weight:500;font-size:12px;opacity:.8}
+.feed.focus .it{opacity:.28}.feed.focus .it.on{opacity:1}
+.up li.past button{opacity:.6}
+.up li.next button{box-shadow:inset 0 0 0 2px var(--m)}
+.up .sub{display:block;font-size:12.5px;color:var(--muted)}
+.it.sel{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink);opacity:1}
+.it.rel{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--m)}
+
+/* panel (unchanged look) */
+aside{position:sticky;top:calc(var(--sh,84px) + 12px);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px;max-height:calc(100vh - var(--sh,84px) - 24px);overflow:auto;border-top:6px solid var(--pm,var(--hm,var(--m1)))}
+@media(max-width:960px){aside{position:static;max-height:none}
+  aside.sheet{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;max-height:78vh;overflow:auto;border-radius:16px 16px 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.3);padding-top:22px;overscroll-behavior:contain;animation:up .2s ease-out}
+  .scrim{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.35)}}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){aside.sheet{animation:none}}
+.shx{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.scrim[hidden]{display:none}
+aside h2{font:900 24px/1.1 Roboto,sans-serif;margin:0}
+.k{font-size:13px;font-weight:700;color:var(--pm,var(--muted))}
+.facts{display:grid;gap:4px;font-size:14px}
+.facts div{display:grid;grid-template-columns:84px 1fr;gap:8px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:500}
+.due{color:var(--ex);font-weight:700!important}
+h3{font-size:13px;margin:0 0 6px;color:var(--muted);font-weight:700}
+.links{display:grid;gap:6px}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;text-decoration:none;color:var(--ink);font-weight:500;background:var(--soft)}
+a.ln:hover{border-color:var(--pm)}
+a.ln::after{content:"↗";color:var(--pm)}
+.ln.off{color:var(--muted);border-style:dashed;background:transparent}
+.ln.off small{font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--m);background:color-mix(in srgb,var(--m) 12%,var(--surface));border-radius:6px;padding:5px 8px;font-size:13px;cursor:pointer;text-align:left}
+.note{font-size:13.5px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:0}
+.up{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.up button{width:100%;display:grid;grid-template-columns:70px 1fr;gap:8px;text-align:left;border:0;border-left:4px solid var(--m);background:var(--soft);border-radius:4px;padding:8px 10px;cursor:pointer;font-size:14px}
+.up small{color:var(--muted);font-weight:700}
+.x{justify-self:start;border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 14px;cursor:pointer;color:var(--muted);min-height:40px}
+footer{padding:0 max(3vw,16px) 24px;font-size:13px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.it{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="crs" id="crs"></div><h1>Course board</h1><div class="sub" id="sub"></div></div>
+  <button class="jump" id="jump">Jump to this week</button>
+</header>
+<nav class="strip" id="strip" aria-label="Semester weeks"><div class="track" id="track"></div><div class="mods" id="mods"></div></nav>
+<div class="main">
+  <div>
+    <div class="tools" id="tools"></div>
+    <div class="feed" id="feed"></div>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+<footer id="foot"></footer>
+<script id="data" type="application/json">{"course":"CE 330 · Water Resources Engineering I","term":"Fall 2026","instructor":"Dr. Tyler Smith","start":"2026-08-24","weeks":16,"readingPrefix":"Chin §","footer":"Readings refer to Chin, Water-Resources Engineering, 4th ed. Dates may change; the syllabus and Moodle are the official record.","modules":[["md-m1","Module 1","Closed Conduit Hydraulics",1,3,false,"#7030A0",{"concepts":["Properties of Water","Bernoulli Principle","Friction Head Loss","Minor Head Loss","Pipelines","Branching Pipelines","Pipe Networks"],"objectives":[["1.1","Recall important properties of water (density, specific weight, viscosity, Reynold's number)"],["1.2","Measure and calculate hydrostatic pressure"],["1.3","Describe and differentiate key elements of pressurized pipe flow (kinetic, potential, pressure energies)"],["1.4","Apply and evaluate the Bernoulli principle for pressurized flow"],["1.5","Compute total head loss in pressurized pipe flow"],["1.6","Explain the difference between friction head loss and minor head loss"],["1.7","Solve the Colebrook equation for the friction factor (graphically and numerically)"],["1.8","Model friction head loss using different approaches (Darcy-Weisbach, Hazen-Williams, Manning)"],["1.9","Assess the conditions under which the different approaches to calculating friction head loss apply"],["1.10","Identify system components that result in minor head loss and calculate their effect"],["1.11","State and apply the appropriate solution procedure for different pipeline problem types (Type 1-3)"],["1.12","Extend single pipeline approaches to multi-pipe systems (pipe branching and networks)"],["1.13","Design a pipeline system"]]}],["md-m2","Module 2","Hydraulic Machinery",4,5,false,"#444444",{"concepts":["Turbines","Pumps"],"objectives":[["2.1","Infer how adding hydraulic machinery to a pipeline will affect the energy equation"],["2.2","Recall (from physics) and calculate the power added (pump) or removed (turbine) from the pipeline"],["2.3","Describe and analyze the efficiency and performance of hydraulic machinery"]]}],["md-m3","Module 3","Open Channel Hydraulics",6,9,false,"#0070C0",{"concepts":["Fundamentals of Open Channel Flow","Types of Flow (uniform, critical, gradually varied, rapidly varied)","Eddy Loss","Compound Channels","Channel Design (lined, unlined)"],"objectives":[["3.1","Recall geometry of standard prismatic shapes"],["3.2","Classify types of open channel flow (UF, GVF, RVF)"],["3.3","Describe the development of Manning's equation and apply it to solve open channel problems"],["3.4","Compare and contrast pressurized pipe flow and open channel flow"],["3.5","Use energy concepts (and Froude number) and diagram flow as sub-, super-, or critical"],["3.6","Assess the impacts of constrictions / obstructions of open channel flow"],["3.7","Demonstrate the use of a force/momentum balance concepts to solve RVF problems"],["3.8","Compute water surface profiles for GVF problems"],["3.9","Assess channel properties and develop solution strategies (compound channels)"],["3.10","Design lined and unlined open channels"]]}],["md-m4","Module 4","Hydraulic Structures",10,11,false,"#E8601A",{"concepts":["Flumes","Weirs","Gates"],"objectives":[["4.1","Describe the key properties of hydraulic structures and differentiate between them"],["4.2","Measure and/or model streamflow using hydraulic structures"]]}],["md-m5","Module 5","Groundwater Hydrology",12,12,false,"#50708F",{"concepts":["Hydrologic Cycle","Fundamentals of Groundwater Hydrology","Steady-State Well Hydraulics"],"objectives":[["5.1","Identify and describe the key components of the hydrologic cycle"],["5.2","Explain and delineate watersheds and their key properties / characteristics"],["5.3","Describe key properties and characteristics that influence groundwater hydrology"],["5.4","Relate energy concepts from non-pressurized flow to groundwater using Darcy's Law"],["5.5","Differentiate between confined and unconfined aquifers"],["5.6","Compute steady-state well hydraulics parameters"]]}],["md-m6","Module 6","Engineering Hydrology",13,15,false,"#00A04A",{"concepts":["Water Resources Probability & Statistics","Frequency Analysis","Precipitation","Runoff","Modeling Runoff (volume, peak)"],"objectives":[["6.1","Calculate and convert between exceedance probability, return period, and risk of failure"],["6.2","Apply probability concepts to frequency analysis of hydrologic variables"],["6.3","Describe rainfall characteristics and relate their interdependencies"],["6.4","Develop and apply rainfall design storms"],["6.5","Explain and model runoff volume using the Curve Number method"],["6.6","Explain and model peak runoff rate using the Rational and TR-55 methods"]]}],["md-fin","Finals","Final exam",16,16,true,"#D9534F"]],"types":[{"id":"hw","name":"Homework","icon":"pencil","style":"outline","summary":true,"exam":true},{"id":"pnq","name":"Principle quizzes","icon":"question","style":"small","summary":false,"exam":true},{"id":"pcq","name":"Practice quizzes","icon":"check","style":"outline","summary":true,"exam":true},{"id":"lab","name":"Labs","icon":"flask","style":"outline","summary":true,"exam":true},{"id":"proj","name":"Project","icon":"layers","style":"outline","summary":true,"exam":true},{"id":"exam","name":"Exams","icon":"flag","style":"exam","summary":true,"exam":false},{"id":"pd","name":"Prof. dev.","icon":"briefcase","style":"outline","summary":true,"exam":false}],"rows":[["lec","Lectures"],["hw","Homework"],["pnq","Principle quizzes"],["pcq","Practice quizzes"],["lab","Labs"],["proj","Project"],["exam","Exams"],["pd","Prof. dev."]],"noclass":[["2026-10-12","No class · Fall break"],["2026-11-25","No class · Thanksgiving break"],["2026-11-27","No class · Thanksgiving break"],["2026-09-23","No lecture · Exam 1 (evening)"],["2026-11-04","No lecture · Exam 2 (evening)"]],"items":[{"id":"l1","type":"lec","label":"L1","title":"Overview","date":"2026-08-24","mod":"md-m1","reading":"","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l2","type":"lec","label":"L2","title":"Fluid Mechanics Review","date":"2026-08-26","mod":"md-m1","reading":"1.1–1.3","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l3","type":"lec","label":"L3","title":"Closed Conduit Hydraulics","date":"2026-08-28","mod":"md-m1","reading":"2.1–2.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l4","type":"lec","label":"L4","title":"Friction Head Loss","date":"2026-08-31","mod":"md-m1","reading":"2.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l5","type":"lec","label":"L5","title":"Empirical Friction Head Loss","date":"2026-09-02","mod":"md-m1","reading":"2.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l6","type":"lec","label":"L6","title":"Minor Head Loss","date":"2026-09-04","mod":"md-m1","reading":"2.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l7","type":"lec","label":"L7","title":"Pipelines","date":"2026-09-07","mod":"md-m1","reading":"2.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l8","type":"lec","label":"L8","title":"Branching Pipelines","date":"2026-09-09","mod":"md-m1","reading":"2.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l9","type":"lec","label":"L9","title":"Pipe Networks","date":"2026-09-11","mod":"md-m1","reading":"2.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l10","type":"lec","label":"L10","title":"Turbines & Pumps","date":"2026-09-14","mod":"md-m2","reading":"2.5","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l11","type":"lec","label":"L11","title":"Pump Characteristics","date":"2026-09-16","mod":"md-m2","reading":"2.5","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l12","type":"lec","label":"L12","title":"Pump Placement","date":"2026-09-18","mod":"md-m2","reading":"2.5","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l13","type":"lec","label":"L13","title":"Exam 1 Review","date":"2026-09-21","mod":"ex","reading":"","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l14","type":"lec","label":"L14","title":"Open Channel Flow","date":"2026-09-25","mod":"md-m3","reading":"4.1–4.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l15","type":"lec","label":"L15","title":"Uniform Flow","date":"2026-09-28","mod":"md-m3","reading":"4.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l16","type":"lec","label":"L16","title":"Critical Flow","date":"2026-09-30","mod":"md-m3","reading":"4.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l17","type":"lec","label":"L17","title":"Constricted / Obstructed Flow","date":"2026-10-02","mod":"md-m3","reading":"4.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l18","type":"lec","label":"L18","title":"Rapidly Varied Flow","date":"2026-10-05","mod":"md-m3","reading":"4.3.3","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l19","type":"lec","label":"L19","title":"Gradually Varied Flow","date":"2026-10-07","mod":"md-m3","reading":"4.3","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l20","type":"lec","label":"L20","title":"Water Surface Profiles","date":"2026-10-09","mod":"md-m3","reading":"4.3.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l21","type":"lec","label":"L21","title":"Composite Roughness","date":"2026-10-14","mod":"md-m3","reading":"4.3.4; 4.2.2.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l22","type":"lec","label":"L22","title":"Erodible Channel Design","date":"2026-10-16","mod":"md-m3","reading":"5.1–5.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l23","type":"lec","label":"L23","title":"Erodible Channel Design","date":"2026-10-19","mod":"md-m3","reading":"5.1–5.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l24","type":"lec","label":"L24","title":"Non-erodible Channel Design","date":"2026-10-21","mod":"md-m3","reading":"5.1–5.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l25","type":"lec","label":"L25","title":"Non-erodible Channel Design","date":"2026-10-23","mod":"md-m3","reading":"5.1–5.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l26","type":"lec","label":"L26","title":"Measuring Discharge","date":"2026-10-26","mod":"md-m4","reading":"7.3–7.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l27","type":"lec","label":"L27","title":"Weirs & Flumes","date":"2026-10-28","mod":"md-m4","reading":"7.3–7.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l28","type":"lec","label":"L28","title":"Gates","date":"2026-10-30","mod":"md-m4","reading":"7.3–7.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l29","type":"lec","label":"L29","title":"Exam 2 Review","date":"2026-11-02","mod":"ex","reading":"","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l30","type":"lec","label":"L30","title":"Hydrologic Cycle","date":"2026-11-06","mod":"md-m5","reading":"1.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l31","type":"lec","label":"L31","title":"Groundwater Theory","date":"2026-11-09","mod":"md-m5","reading":"14.1–14.3","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l32","type":"lec","label":"L32","title":"Groundwater Applications","date":"2026-11-11","mod":"md-m5","reading":"15.1–15.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l33","type":"lec","label":"L33","title":"WRE Probability & Statistics","date":"2026-11-13","mod":"md-m6","reading":"8.1–8.3","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l34","type":"lec","label":"L34","title":"Frequency Analysis","date":"2026-11-16","mod":"md-m6","reading":"8.3.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l35","type":"lec","label":"L35","title":"Precipitation / IDF","date":"2026-11-18","mod":"md-m6","reading":"9.1–9.2","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l36","type":"lec","label":"L36","title":"Precipitation / Design Storms","date":"2026-11-20","mod":"md-m6","reading":"10.1–10.3","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l37","type":"lec","label":"L37","title":"Runoff","date":"2026-11-23","mod":"md-m6","reading":"10.1–10.3","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l38","type":"lec","label":"L38","title":"Modeling Runoff Volume","date":"2026-11-30","mod":"md-m6","reading":"9.3.3.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l39","type":"lec","label":"L39","title":"Modeling Runoff Peak","date":"2026-12-02","mod":"md-m6","reading":"10.4","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"l40","type":"lec","label":"L40","title":"Final Exam Review","date":"2026-12-04","mod":"ex","reading":"","links":[{"label":"Lecture notes (PDF)","url":""}]},{"id":"pnq1","type":"pnq","label":"PnQ 1","title":"Principle Quiz 1","date":"2026-08-24","mod":"md-m1","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=416776"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped."},{"id":"pnq2","type":"pnq","label":"PnQ 2","title":"Principle Quiz 2","date":"2026-08-26","mod":"md-m1","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=417779"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l1"},{"id":"pnq3","type":"pnq","label":"PnQ 3","title":"Principle Quiz 3","date":"2026-08-28","mod":"md-m1","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420195"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l2"},{"id":"pnq4","type":"pnq","label":"PnQ 4","title":"Principle Quiz 4","date":"2026-08-31","mod":"md-m1","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420396"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l3"},{"id":"pnq5","type":"pnq","label":"PnQ 5","title":"Principle Quiz 5","date":"2026-09-04","mod":"md-m1","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420397"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l5"},{"id":"pnq6","type":"pnq","label":"PnQ 6","title":"Principle Quiz 6","date":"2026-09-07","mod":"md-m1","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420398"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l6"},{"id":"pnq7","type":"pnq","label":"PnQ 7","title":"Principle Quiz 7","date":"2026-09-09","mod":"md-m1","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420410"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l7"},{"id":"pnq8","type":"pnq","label":"PnQ 8","title":"Principle Quiz 8","date":"2026-09-14","mod":"md-m2","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420411"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l9"},{"id":"pnq9","type":"pnq","label":"PnQ 9","title":"Principle Quiz 9","date":"2026-09-16","mod":"md-m2","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420412"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l10"},{"id":"pnq10","type":"pnq","label":"PnQ 10","title":"Principle Quiz 10","date":"2026-09-18","mod":"md-m2","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420413"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l11"},{"id":"pnq11","type":"pnq","label":"PnQ 11","title":"Principle Quiz 11","date":"2026-09-28","mod":"md-m3","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420414"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l14"},{"id":"pnq12","type":"pnq","label":"PnQ 12","title":"Principle Quiz 12","date":"2026-09-30","mod":"md-m3","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420415"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l15"},{"id":"pnq13","type":"pnq","label":"PnQ 13","title":"Principle Quiz 13","date":"2026-10-05","mod":"md-m3","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420416"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l17"},{"id":"pnq14","type":"pnq","label":"PnQ 14","title":"Principle Quiz 14","date":"2026-10-07","mod":"md-m3","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420417"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l18"},{"id":"pnq15","type":"pnq","label":"PnQ 15","title":"Principle Quiz 15","date":"2026-10-09","mod":"md-m3","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420419"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l19"},{"id":"pnq16","type":"pnq","label":"PnQ 16","title":"Principle Quiz 16","date":"2026-10-14","mod":"md-m3","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420420"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l20"},{"id":"pnq17","type":"pnq","label":"PnQ 17","title":"Principle Quiz 17","date":"2026-10-19","mod":"md-m3","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420421"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l22"},{"id":"pnq18","type":"pnq","label":"PnQ 18","title":"Principle Quiz 18","date":"2026-10-21","mod":"md-m3","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420422"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l23"},{"id":"pnq19","type":"pnq","label":"PnQ 19","title":"Principle Quiz 19","date":"2026-10-23","mod":"md-m3","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420423"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l24"},{"id":"pnq20","type":"pnq","label":"PnQ 20","title":"Principle Quiz 20","date":"2026-10-28","mod":"md-m4","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420424"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l26"},{"id":"pnq21","type":"pnq","label":"PnQ 21","title":"Principle Quiz 21","date":"2026-10-30","mod":"md-m4","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420425"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l27"},{"id":"pnq22","type":"pnq","label":"PnQ 22","title":"Principle Quiz 22","date":"2026-11-09","mod":"md-m5","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=420427"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l30"},{"id":"pnq23","type":"pnq","label":"PnQ 23","title":"Principle Quiz 23","date":"2026-11-11","mod":"md-m5","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=422458"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l31"},{"id":"pnq24","type":"pnq","label":"PnQ 24","title":"Principle Quiz 24","date":"2026-11-16","mod":"md-m6","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=422459"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l33"},{"id":"pnq25","type":"pnq","label":"PnQ 25","title":"Principle Quiz 25","date":"2026-11-18","mod":"md-m6","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=422460"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l34"},{"id":"pnq26","type":"pnq","label":"PnQ 26","title":"Principle Quiz 26","date":"2026-11-23","mod":"md-m6","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=422461"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l36"},{"id":"pnq27","type":"pnq","label":"PnQ 27","title":"Principle Quiz 27","date":"2026-11-30","mod":"md-m6","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=422462"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l37"},{"id":"pnq28","type":"pnq","label":"PnQ 28","title":"Principle Quiz 28","date":"2026-12-02","mod":"md-m6","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/quiz/view.php?id=422463"}],"room":"Start of class · 3 multiple-choice questions, about 5 minutes","note":"Checks conceptual understanding. The lowest three PnQ scores are dropped.","covers":"l38"},{"id":"hw1","type":"hw","label":"HW 1","title":"Homework 1","date":"2026-08-24","mod":"md-m1","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=406257"},{"label":"Solutions","url":""}],"due":"2026-08-31","covers":"l1-l3"},{"id":"hw2","type":"hw","label":"HW 2","title":"Homework 2","date":"2026-08-31","mod":"md-m1","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=415485"},{"label":"Solutions","url":""}],"due":"2026-09-07","covers":"l4-l6"},{"id":"hw3","type":"hw","label":"HW 3","title":"Homework 3","date":"2026-09-07","mod":"md-m1","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=415486"},{"label":"Solutions","url":""}],"due":"2026-09-14","covers":"l7-l9"},{"id":"hw4","type":"hw","label":"HW 4","title":"Homework 4","date":"2026-09-14","mod":"md-m2","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=415487"},{"label":"Solutions","url":""}],"due":"2026-09-21","covers":"l10-l12"},{"id":"hw5","type":"hw","label":"HW 5","title":"Homework 5","date":"2026-09-28","mod":"md-m3","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=415488"},{"label":"Solutions","url":""}],"due":"2026-10-05","covers":"l14-l17"},{"id":"hw6","type":"hw","label":"HW 6","title":"Homework 6","date":"2026-10-05","mod":"md-m3","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=415489"},{"label":"Solutions","url":""}],"due":"2026-10-14","covers":"l18-l20"},{"id":"hw7","type":"hw","label":"HW 7","title":"Homework 7","date":"2026-10-14","mod":"md-m3","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=415490"},{"label":"Solutions","url":""}],"due":"2026-10-19","covers":"l21-l22"},{"id":"hw8","type":"hw","label":"HW 8","title":"Homework 8","date":"2026-10-19","mod":"md-m3","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=415491"},{"label":"Solutions","url":""}],"due":"2026-10-26","covers":"l23-l25"},{"id":"hw9","type":"hw","label":"HW 9","title":"Homework 9","date":"2026-10-26","mod":"md-m4","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=415492"},{"label":"Solutions","url":""}],"due":"2026-11-02","covers":"l26-l28"},{"id":"hw10","type":"hw","label":"HW 10","title":"Homework 10","date":"2026-11-09","mod":"md-m5","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=415493"},{"label":"Solutions","url":""}],"due":"2026-11-16","covers":"l30-l32"},{"id":"hw11","type":"hw","label":"HW 11","title":"Homework 11","date":"2026-11-16","mod":"md-m6","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=415494"},{"label":"Solutions","url":""}],"due":"2026-11-23","covers":"l33-l35"},{"id":"hw12","type":"hw","label":"HW 12","title":"Homework 12","date":"2026-11-23","mod":"md-m6","links":[{"label":"Assignment & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=415495"},{"label":"Solutions","url":""}],"due":"2026-12-04","covers":"l36-l39"},{"id":"pcq1","type":"pcq","label":"PcQ 1","title":"Practice Quiz 1","date":"2026-09-02","mod":"md-m1","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=422101"},{"label":"Solution","url":""}],"room":"In class · 1 open-response problem, about 15 minutes","covers":"l1-l4"},{"id":"pcq2","type":"pcq","label":"PcQ 2","title":"Practice Quiz 2","date":"2026-09-11","mod":"md-m1","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=423807"},{"label":"Solution","url":""}],"room":"In class · 1 open-response problem, about 15 minutes","covers":"l5-l8"},{"id":"pcq3","type":"pcq","label":"PcQ 3","title":"Practice Quiz 3","date":"2026-09-21","mod":"md-m2","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=425625"},{"label":"Solution","url":""}],"room":"In class · 1 open-response problem, about 15 minutes","covers":"l9-l12"},{"id":"pcq4","type":"pcq","label":"PcQ 4","title":"Practice Quiz 4","date":"2026-10-02","mod":"md-m3","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=427119"},{"label":"Solution","url":""}],"room":"In class · 1 open-response problem, about 15 minutes","covers":"l14-l16"},{"id":"pcq5","type":"pcq","label":"PcQ 5","title":"Practice Quiz 5","date":"2026-10-16","mod":"md-m3","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=428797"},{"label":"Solution","url":""}],"room":"In class · 1 open-response problem, about 15 minutes","covers":"l17-l21"},{"id":"pcq7","type":"pcq","label":"PcQ 7","title":"Practice Quiz 7","date":"2026-11-02","mod":"md-m4","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=432043"},{"label":"Solution","url":""}],"room":"In class · 1 open-response problem, about 15 minutes","covers":"l22-l28"},{"id":"pcq8","type":"pcq","label":"PcQ 8","title":"Practice Quiz 8","date":"2026-11-13","mod":"md-m5","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=435923"},{"label":"Solution","url":""}],"room":"In class · 1 open-response problem, about 15 minutes","covers":"l30-l32"},{"id":"pcq9","type":"pcq","label":"PcQ 9","title":"Practice Quiz 9","date":"2026-11-20","mod":"md-m6","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=435936"},{"label":"Solution","url":""}],"room":"In class · 1 open-response problem, about 15 minutes","covers":"l33-l35"},{"id":"pcq10","type":"pcq","label":"PcQ 10","title":"Practice Quiz 10","date":"2026-12-04","mod":"md-m6","links":[{"label":"Quiz in Moodle","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=435937"},{"label":"Solution","url":""}],"room":"In class · 1 open-response problem, about 15 minutes","covers":"l36-l39"},{"id":"lab1","type":"lab","label":"Lab 1","title":"Lab 1: Minor Head Loss","date":"2026-09-09","mod":"md-m1","links":[{"label":"Lab assignment & memo submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=391930"},{"label":"Memo template (Google Doc)","url":""}],"due":"2026-09-18","room":"No physical meeting","note":"Individual memo.","covers":"l6"},{"id":"lab2","type":"lab","label":"Lab 2","title":"Lab 2: Hydraulic Jumps","date":"2026-10-07","mod":"md-m3","links":[{"label":"Lab assignment & memo submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=391929"},{"label":"Memo template (Google Doc)","url":""},{"label":"Time-slot sign-up","url":""}],"due":"2026-10-16","room":"CAMP 189 · Wed 4–6 p.m., 20-minute slot","note":"Group measurements, individual memo.","covers":"l18"},{"id":"lab3","type":"lab","label":"Lab 3","title":"Lab 3: HEC-RAS Modeling","date":"2026-10-21","mod":"md-m3","links":[{"label":"Lab assignment & memo submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=416431"},{"label":"Memo template (Google Doc)","url":""}],"due":"2026-10-30","room":"CAMP 163","note":"Individual memo.","covers":"l19-l21"},{"id":"lab4","type":"lab","label":"Lab 4","title":"Lab 4: Weirs","date":"2026-10-28","mod":"md-m4","links":[{"label":"Lab assignment & memo submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=416428"},{"label":"Memo template (Google Doc)","url":""},{"label":"Time-slot sign-up","url":""}],"due":"2026-11-13","room":"CAMP 189 · Wed 4–6 p.m., 20-minute slot","note":"Group measurements, individual memo.","covers":"l27"},{"id":"lab5","type":"lab","label":"Lab 5","title":"Lab 5: Frequency Analysis","date":"2026-11-18","mod":"md-m6","links":[{"label":"Lab assignment & memo submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=391927"},{"label":"Memo template (Google Doc)","url":""}],"due":"2026-12-02","room":"No physical meeting","note":"Individual memo.","covers":"l33-l34"},{"id":"proj-out","type":"proj","label":"Project out","title":"Project assigned (EPANET)","date":"2026-09-25","mod":"md-m3","links":[{"label":"Project page & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=391931"}],"covers":"l7-l12, proj-tut, proj-help, proj-due"},{"id":"proj-tut","type":"proj","label":"EPANET tutorial","title":"Project: EPANET tutorial","date":"2026-09-30","mod":"md-m3","links":[{"label":"Tutorial files","url":""}],"room":"CAMP 172","covers":"proj-out"},{"id":"proj-help","type":"proj","label":"Help session","title":"Project help session","date":"2026-11-11","mod":"md-m5","links":[],"room":"4:00–5:50 p.m.","covers":"proj-out"},{"id":"proj-due","type":"proj","label":"Project","title":"Project due","date":"2026-11-16","mod":"md-m6","links":[{"label":"Project page & submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=391931"}],"due":"2026-11-16","covers":"proj-out"},{"id":"exam1","type":"exam","label":"Exam 1","title":"Exam 1","date":"2026-09-23","mod":"ex","links":[],"room":"4:00–5:50 p.m. · Snell 213","note":"Modules 1–2.","covers":"l1-l13"},{"id":"exam2","type":"exam","label":"Exam 2","title":"Exam 2","date":"2026-11-04","mod":"ex","links":[],"room":"4:00–5:50 p.m. · Snell 213","note":"Modules 3–4.","covers":"l14-l29"},{"id":"final","type":"exam","label":"Final","title":"Final Exam","date":"2026-12-08","mod":"ex","links":[],"room":"3:15–6:15 p.m. · CAMP 176","note":"Check the syllabus for what the final covers.","covers":"l1-l40"},{"id":"pd1","type":"pd","label":"PD 1","title":"Professional Development 1","date":"2026-09-11","mod":"md-m1","links":[{"label":"Submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=416763"}],"due":"2026-09-11"},{"id":"pd2","type":"pd","label":"PD 2","title":"Professional Development 2","date":"2026-10-02","mod":"md-m3","links":[{"label":"Submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=416765"}],"due":"2026-10-02"},{"id":"pd3","type":"pd","label":"PD 3","title":"Professional Development 3","date":"2026-10-23","mod":"md-m3","links":[{"label":"Submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=416766"}],"due":"2026-10-23"},{"id":"pd4","type":"pd","label":"PD 4","title":"Professional Development 4","date":"2026-11-13","mod":"md-m6","links":[{"label":"Submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=416767"}],"due":"2026-11-13"},{"id":"pd5","type":"pd","label":"PD 5","title":"Professional Development 5","date":"2026-12-04","mod":"md-m6","links":[{"label":"Submission","url":"https://moodle.clarkson.edu/mod/assign/view.php?id=416768"}],"due":"2026-12-04"}]}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const start = day(D.start);
+const weekOf = it => it.date ? Math.floor((day(it.date) - start) / 864e5 / 7) + 1 : it.week;
+const fmt = s => s ? day(s).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}) : 'TBA';
+const short = d => d.toLocaleDateString('en-US', {month:'short', day:'numeric'});
+const TYPES = Object.fromEntries(D.rows);
+const MODS = Object.fromEntries(D.modules.map(m => [m[0], m]));
+const byId = Object.fromEntries(D.items.map(it => [it.id, it]));
+
+// expand "l1-l13, lab1" into ids, and build reverse links
+const expand = s => (s || '').split(',').map(t => t.trim()).filter(Boolean).flatMap(t => {
+  const m = t.match(/^([a-z]+)(\d+)-\1?(\d+)$/);
+  if (!m) return [t];
+  const out = []; for (let i = +m[2]; i <= +m[3]; i++) out.push(m[1] + i); return out;
+});
+D.items.forEach(it => { it.w = weekOf(it); it.out = expand(it.covers).filter(id => byId[id]); it.inc = []; });
+D.items.forEach(it => it.out.forEach(id => { if (!byId[id].inc.includes(it.id)) byId[id].inc.push(it.id); }));
+
+const now = new Date(); now.setHours(0,0,0,0);
+const curW = Math.floor((now - start) / 864e5 / 7) + 1;
+const inTerm = curW >= 1 && curW <= D.weeks;
+const modOfWeek = w => D.modules.find(m => w >= m[3] && w <= m[4]);
+const hm = inTerm && modOfWeek(curW) ? modOfWeek(curW)[0] : 'm1';
+document.documentElement.style.setProperty('--hm', `var(--${hm})`);
+
+const TY = Object.fromEntries(D.types.map(t => [t.id, t]));
+const isExam = it => (TY[it.type] || {}).style === 'exam';
+D.modules.forEach(m => document.documentElement.style.setProperty('--' + m[0], `light-dark(${m[6]}, color-mix(in srgb, ${m[6]} 55%, white))`));
+document.title = D.course.split(' · ')[0] + ' Course Board';
+$('#foot').textContent = D.footer || '';
+$('#crs').textContent = D.course;
+$('#sub').textContent = `${D.term} · ${D.instructor}` + (inTerm ? ` · Week ${curW} of ${D.weeks}` : '');
+if (!inTerm) $('#jump').hidden = true;
+
+const ICON = {
+  book:'<path d="M2 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
+  pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  question:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  flask:'<path d="M9 3h6"/><path d="M10 3v6L4.5 19A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-2L14 9V3"/><path d="M7 15h10"/>',
+  layers:'<path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  flag:'<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>',
+  briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  clipboard:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'
+};
+const ic = t => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[(TY[t] || {}).icon] || ICON[t] || ICON.star}</svg>`;
+const NC = Object.fromEntries(D.noclass || []);
+const tkey = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+const wd = s => day(s).toLocaleDateString('en-US', {weekday:'short'});
+const monOf = w => { const d = new Date(start); d.setDate(d.getDate() + (w-1)*7); return d; };
+const isFinals = w => D.modules.some(m => m[5] && m[3] <= w && w <= m[4]);
+let sel = null, filt = null, selWeek = null, selMod = null;
+const opened = {};
+const isClosed = w => inTerm && w < curW && !opened[w];
+
+function btn(it, dueTag){
+  const end = it.due || it.date, past = end && day(end) < now;
+  if (it.type === 'lec')
+    return `<button class="it lec${past?' done':''}" style="--m:var(--${it.mod})" data-id="${esc(it.id)}" data-t="lec"><span class="n">${esc(it.label)}</span>${esc(it.title)}</button>`;
+  return `<button class="it st-${(TY[it.type] || {}).style || 'outline'}${past?' done':''}" style="--m:var(--${it.mod})" data-id="${esc(it.id)}" data-t="${it.type}" title="${esc(it.title)}">${ic(it.type)}${esc(it.label)}${dueTag ? `<span class="sm">${esc(dueTag)}</span>` : ''}</button>`;
+}
+
+function renderTools(){
+  const opts = D.rows.filter(r => r[0] !== 'lec');
+  $('#tools').innerHTML = '<span>List all:</span>' + opts.map(([t,n]) => `<button data-f="${t}" aria-pressed="${filt===t}">${ic(t)}${esc(n)}</button>`).join('');
+  $('#tools').querySelectorAll('button').forEach(b => b.onclick = () => pickFilter(b.dataset.f));
+}
+
+function renderTrack(){
+  const tr = $('#track'); tr.style.setProperty('--w', D.weeks); $('#mods').style.setProperty('--w', D.weeks);
+  let h = '';
+  for (let w = 1; w <= D.weeks; w++) {
+    const m = modOfWeek(w), ex = D.items.find(it => isExam(it) && it.w === w);
+    const cls = 'seg' + (inTerm && w < curW ? ' past' : '') + (w === curW ? ' cur' : '');
+    h += `<button class="${cls}" style="--m:var(--${m[0]})" data-w="${w}" aria-label="Week ${w}, ${esc(short(monOf(w)))}, ${esc(m[1] + ': ' + m[2])}${ex ? ', ' + esc(ex.title) : ''}">${w === curW ? 'Now' : isFinals(w) ? 'F' : w}${ex ? '<span class="fl" aria-hidden="true">!</span>' : ''}</button>`;
+  }
+  tr.innerHTML = h;
+  $('#mods').innerHTML = D.modules.map(m => m[5] ? `<span style="--m:var(--${m[0]});grid-column:${m[3]} / ${m[4]+1}">${esc(m[1])}</span>` : `<button style="--m:var(--${m[0]});grid-column:${m[3]} / ${m[4]+1}" data-mod="${esc(m[0])}" title="${esc(m[1]+': '+m[2])}">${esc(m[1])}</button>`).join('');
+  $('#mods').querySelectorAll('[data-mod]').forEach(b => b.onclick = () => { pickMod(b.dataset.mod, true); goMod(b.dataset.mod); });
+  tr.querySelectorAll('.seg').forEach(b => b.onclick = () => { pickWeek(+b.dataset.w, true); goWeek(+b.dataset.w, true); });
+}
+
+function renderFeed(){
+  let h = '';
+  for (let w = 1; w <= D.weeks; w++) {
+    const m = modOfWeek(w);
+    const ms = D.modules.find(x => x[3] === w);
+    if (ms) h += `<div class="modhd${selMod === ms[0] ? ' msel' : ''}" id="mh-${esc(ms[0])}" style="--m:var(--${ms[0]})">${ms[5] ? `<b>${esc(ms[1])}</b>` : `<button class="mt" data-mod="${esc(ms[0])}" aria-pressed="${selMod === ms[0]}"><b>${esc(ms[1] + ': ' + ms[2])}</b></button>`}<span>${ms[5] ? '' : (ms[4] > ms[3] ? 'Weeks ' + ms[3] + '–' + ms[4] : 'Week ' + ms[3])}</span></div>`;
+    const its = D.items.filter(it => it.w === w);
+    const keys = [...new Set([...its.map(it => it.date || 'tba'), ...Object.keys(NC).filter(d => weekOf({date:d}) === w)])]
+      .sort((a,b) => a === 'tba' ? 1 : b === 'tba' ? -1 : a < b ? -1 : 1);
+    const dues = D.items.filter(it => it.due && weekOf({date: it.due}) === w).sort((a,b) => a.due < b.due ? -1 : 1);
+    const mon = monOf(w), fri = new Date(mon); fri.setDate(fri.getDate() + 4);
+    const closed = isClosed(w), cur = w === curW;
+    const lecs = its.filter(it => it.type === 'lec');
+    const sum = [lecs.length ? (lecs.length > 1 ? `${lecs[0].label}–${lecs.at(-1).label}` : lecs[0].label) : '', ...its.filter(it => it.type !== 'lec' && (TY[it.type] || {}).summary !== false).map(it => it.label)].filter(Boolean).join(' · ');
+    h += `<section class="wc${cur?' cur':''}${closed?' closed':''}${selWeek===w?' wsel':''}" id="wk${w}" data-w="${w}" style="--m:var(--${m[0]})">
+      <div class="wh"><button class="wt" data-wk="${w}" aria-pressed="${selWeek===w}"><h2>${isFinals(w) ? 'Finals week' : 'Week ' + w}</h2></button><span class="dt">${esc(short(mon))} – ${esc(short(fri))}</span>
+        ${cur ? '<span class="tag">This week</span>' : ''}
+        <div class="duebar">${dues.length ? '<b>Due</b>' + dues.map(it => btn(it, wd(it.due))).join('') : ''}
+        ${inTerm && w < curW ? `<button class="tog" data-tog="${w}" aria-expanded="${!closed}">${closed ? 'Show' : 'Hide'}</button>` : ''}</div></div>
+      <div class="sum">${esc(sum || 'Nothing scheduled')}</div>
+      <div class="rows">${keys.map(k => {
+        const here = its.filter(it => (it.date || 'tba') === k);
+        const lec = here.filter(it => it.type === 'lec'), rest = here.filter(it => it.type !== 'lec');
+        const d = k.length === 10 ? `<b>${esc(wd(k))}</b>${day(k).getMonth()+1}/${day(k).getDate()}` : '<b>TBA</b>';
+        return `<div class="lr${k===tkey?' today':''}"><div class="d">${d}</div><div>${lec.length ? lec.map(x => btn(x)).join('') : `<span class="nolec">${esc(NC[k] || (rest.some(isExam) ? 'Exam day · no lecture' : 'No lecture'))}</span>`}</div><div class="acts">${rest.map(x => btn(x)).join('')}</div></div>`;
+      }).join('')}</div></section>`;
+  }
+  const f = $('#feed'); f.innerHTML = h;
+  f.querySelectorAll('.it').forEach(el => {
+    el.onclick = () => pick(sel === el.dataset.id ? null : el.dataset.id, false, true);
+  });
+  f.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => pickWeek(+b.dataset.wk));
+  f.querySelectorAll('.mt').forEach(b => b.onclick = () => pickMod(b.dataset.mod));
+  f.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => { const w = +b.dataset.tog; opened[w] = isClosed(w); renderFeed(); });
+  applySel(); markVisible();
+}
+function chips(ids){
+  return `<div class="chips">${ids.map(id => byId[id]).map(x => `<button style="--m:var(--${x.mod})" data-go="${esc(x.id)}">${esc(x.label)}${x.type==='lec' ? ' · ' + esc(x.title) : ''}</button>`).join('')}</div>`;
+}
+
+function renderPanel(){
+  const p = $('#panel');
+  if (sel) {
+    const it = byId[sel], m = MODS[it.mod];
+    p.style.setProperty('--pm', `var(--${it.mod})`);
+    const facts = [];
+    facts.push([it.due && it.due !== it.date ? 'Released' : 'Date', fmt(it.date)]);
+    if (it.due) facts.push(['Due', fmt(it.due) + ', 11:59 p.m.', 'due']);
+    if (it.reading) facts.push(['Reading', (D.readingPrefix || '') + it.reading]);
+    if (it.room) facts.push(['Where', it.room]);
+    const out = it.out.filter(id => byId[id].type === 'lec'), outOther = it.out.filter(id => byId[id].type !== 'lec');
+    let acts = '';
+    if (isExam(it) && out.length) {
+      const ds = out.map(id => byId[id].date).filter(Boolean).sort();
+      const a0 = ds[0], a1 = it.date || ds.at(-1);
+      const groups = D.rows.filter(r => r[0] !== 'lec' && (TY[r[0]] || {}).exam !== false && !isExam({type: r[0]})).map(([t, n]) =>
+        [n, D.items.filter(x => x.type === t && x.date && x.date >= a0 && x.date <= a1).map(x => x.id)]).filter(g => g[1].length);
+      if (groups.length) acts = `<div><h3>Activities in this period</h3><div style="display:grid;gap:10px">${groups.map(([n, ids]) => `<div><div class="note" style="border:0;padding:0;margin:0 0 4px">${esc(n)}</div>${chips(ids)}</div>`).join('')}</div></div>`;
+    }
+    p.innerHTML = `<div class="k">${esc(TYPES[it.type].replace(/s$/,''))}${isExam(it) || !m ? '' : ' · ' + esc(m[1]) + ': ' + esc(m[2])}</div>
+      <h2>${it.type==='lec' ? 'Lecture ' + esc(it.id.slice(1)) + ': ' : ''}${esc(it.title)}</h2>
+      <dl class="facts" style="margin:0">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd class="${f[2]||''}">${esc(f[1])}</dd></div>`).join('')}</dl>
+      ${it.links.length ? `<div><h3>Links</h3><div class="links">${it.links.map(l => l.url
+        ? `<a class="ln" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`
+        : `<span class="ln off">${esc(l.label)}<small>Not linked yet</small></span>`).join('')}</div></div>` : ''}
+      ${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}
+      ${acts}
+      ${out.length ? `<div><h3>${isExam(it) ? 'Lectures covered' : 'Covers'}</h3>${chips(out)}</div>` : ''}
+      ${outOther.length ? `<div><h3>Related</h3>${chips(outOther)}</div>` : ''}
+      ${it.inc.length ? `<div><h3>${it.type==='lec' ? 'Practiced and tested in' : 'Part of'}</h3>${chips(it.inc)}</div>` : ''}
+      <button class="x" id="clr">${filt ? 'Back to ' + esc(TYPES[filt].toLowerCase()) : 'Back to this week'}</button>`;
+  } else if (selMod) {
+    const m = MODS[selMod], det = m[7] || {};
+    p.style.setProperty('--pm', `var(--${m[0]})`);
+    const lecs = D.items.filter(i => i.type === 'lec' && i.mod === m[0]);
+    const acts = D.items.filter(i => i.type !== 'lec' && i.mod === m[0]);
+    const cps = (det.concepts || []).map(c => `<span class="cpt">${esc(c)}</span>`).join('');
+    const objs = det.objectives || [];
+    const groups = D.rows.filter(r => r[0] !== 'lec').map(([t, n]) => [n, acts.filter(x => x.type === t).map(x => x.id)]).filter(g => g[1].length);
+    p.innerHTML = `<div class="k">${esc(m[1])} · ${m[4] > m[3] ? 'Weeks ' + m[3] + '–' + m[4] : 'Week ' + m[3]}</div><h2>${esc(m[2])}</h2>
+      ${cps ? `<div><h3>Key concepts</h3><div class="chips">${cps}</div></div>` : ''}
+      ${objs.length ? `<div><h3>Module objectives</h3><ol class="objs">${objs.map(o => `<li><b>${esc(o[0])}</b><span>${esc(o[1])}</span></li>`).join('')}</ol></div>` : ''}
+      ${!cps && !objs.length ? '<p class="note">No key concepts or objectives yet. Add them on the Module details tab of the course sheet.</p>' : ''}
+      ${lecs.length ? `<div><h3>Lectures</h3>${chips(lecs.map(x => x.id))}</div>` : ''}
+      ${groups.length ? `<div><h3>Activities</h3><div style="display:grid;gap:10px">${groups.map(([n, ids]) => `<div><div class="note" style="border:0;padding:0;margin:0 0 4px">${esc(n)}</div>${chips(ids)}</div>`).join('')}</div></div>` : ''}
+      <button class="x" id="clrm">Back to this week</button>`;
+    p.querySelector('#clrm').onclick = clearAll;
+  } else if (filt) {
+    const list = D.items.filter(it => it.type === filt).sort((a,b) => (a.date||a.due||'z') < (b.date||b.due||'z') ? -1 : 1);
+    const end = it => it.due || it.date;
+    const next = list.find(it => end(it) && day(end(it)) >= now);
+    const done = list.filter(it => end(it) && day(end(it)) < now).length;
+    const name = TYPES[filt];
+    const dd = d => d ? wd(d) + ' ' + short(day(d)) : 'TBA';
+    p.style.setProperty('--pm', 'var(--ink)');
+    p.innerHTML = `<div class="k">List all</div><h2>${esc(name)}</h2>
+      <p class="note">${list.length} total · ${done} past${next ? ' · next: ' + esc(next.label) + (next.due ? ', due ' + esc(dd(next.due)) : ', ' + esc(dd(next.date))) : ''}</p>
+      <ul class="up">${list.map(it => {
+        const e = end(it), past = e && day(e) < now;
+        const sub = it.due && it.due !== it.date ? `Out ${dd(it.date)} · due ${dd(it.due)}` : (it.room || '');
+        return `<li class="${past ? 'past' : ''}${it === next ? ' next' : ''}"><button style="--m:var(--${it.mod})" data-go="${esc(it.id)}"><small>${esc(it.label)}</small><span>${esc(it.title.replace(/^(Lab \d+: )/, ''))}${sub ? `<span class="sub">${esc(sub)}</span>` : (it.date || it.due ? `<span class="sub">${esc(dd(it.date || it.due))}</span>` : '')}</span></button></li>`;
+      }).join('')}</ul>
+      <button class="x" id="clrf">Close list</button>`;
+    p.querySelector('#clrf').onclick = () => pickFilter(filt);
+  } else if (selWeek || inTerm) {
+    const w = selWeek || curW, m = modOfWeek(w), live = w === curW;
+    p.style.setProperty('--pm', `var(--${m[0]})`);
+    const mon = monOf(w), fri = new Date(mon); fri.setDate(fri.getDate() + 4);
+    const its = D.items.filter(it => it.w === w && !(it.due && it.due === it.date)).sort((a,b) => (a.date||'z') < (b.date||'z') ? -1 : (a.date||'z') > (b.date||'z') ? 1 : (a.type==='lec' ? -1 : 1));
+    const dues = D.items.filter(it => it.due && weekOf({date: it.due}) === w).sort((a,b) => a.due < b.due ? -1 : 1);
+    const nm = it => it.type === 'lec' ? it.label + ' · ' + it.title : it.title + (it.due && it.due !== it.date ? ' released' : '');
+    const r = (it, d, txt, prev) => `<li class="${live && d && day(d) < now ? 'past' : ''}${live && d === tkey ? ' next' : ''}"><button style="--m:var(--${it.mod})" data-go="${esc(it.id)}"><small>${prev !== undefined && prev === d ? '' : d ? esc(wd(d) + ' ' + short(day(d))) : 'TBA'}</small><span>${esc(txt)}</span></button></li>`;
+    const nc = Object.keys(NC).filter(d => weekOf({date:d}) === w);
+    let peek = '';
+    if (live && w < D.weeks) {
+      const nm2 = monOf(w + 1), lim = new Date(nm2); lim.setDate(lim.getDate() + 2);
+      const ev = [];
+      D.items.forEach(it => {
+        if (it.due && day(it.due) >= nm2 && day(it.due) <= lim) ev.push({it, d: it.due, t: 'Due: ' + it.title});
+        if (it.date && it.date !== it.due && day(it.date) >= nm2 && day(it.date) <= lim) ev.push({it, d: it.date, t: nm(it)});
+      });
+      ev.sort((a,b) => a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t.startsWith('Due') ? -1 : 1));
+      if (ev.length) peek = `<div><h3>Early next week</h3><ul class="up">${ev.map((e, i) => r(e.it, e.d, e.t, i ? ev[i-1].d : undefined)).join('')}</ul></div>`;
+    }
+    p.innerHTML = `<div class="k">${live ? (isFinals(w) ? 'Finals week' : 'Week ' + w) + ' · ' : ''}${esc(m[5] ? m[1] : m[1] + ': ' + m[2])}</div>
+      <h2>${live ? 'This week' : isFinals(w) ? 'Finals week' : 'Week ' + w}</h2>
+      <dl class="facts" style="margin:0"><div><dt>Dates</dt><dd>${esc(short(mon))} – ${esc(short(fri))}</dd></div>${nc.length ? `<div><dt>No class</dt><dd>${esc(nc.map(d => wd(d) + ' ' + short(day(d))).join(', '))}</dd></div>` : ''}</dl>
+      ${dues.length ? `<div><h3 style="color:var(--ex)">Due this week</h3><ul class="up">${dues.map((it, i) => r(it, it.due, it.title, i ? dues[i-1].due : undefined)).join('')}</ul></div>` : ''}
+      <div><h3>Schedule</h3><ul class="up">${its.map((it, i) => r(it, it.date, nm(it), i ? its[i-1].date : undefined)).join('') || '<li class="note">Nothing scheduled.</li>'}</ul></div>
+      ${peek}
+      ${selWeek ? `<button class="x" id="clrw">${inTerm && w !== curW ? 'Back to this week' : 'Close'}</button>` : '<p class="note">Select any button on the board for its links, readings and due date. Select a week to see its schedule here.</p>'}`;
+    const cw = p.querySelector('#clrw'); if (cw) cw.onclick = () => pickWeek(null);
+  } else {
+    p.style.removeProperty('--pm');
+    const wk = D.items.filter(it => it.w === curW);
+    const soon = D.items.map(it => ({it, d: it.due || it.date})).filter(o => o.d && day(o.d) >= now)
+      .sort((a,b) => day(a.d) - day(b.d) || (a.it.due ? -1 : 1)).slice(0, 6);
+    const row = (o, i) => `<li><button style="--m:var(--${o.it.mod})" data-go="${esc(o.it.id)}"><small>${i && soon[i-1].d === o.d ? '' : esc(wd(o.d) + ' ' + short(day(o.d)))}</small><span>${o.it.due ? 'Due: ' : ''}${esc(o.it.type==='lec' ? o.it.label + ' · ' + o.it.title : o.it.title)}</span></button></li>`;
+    p.innerHTML = inTerm ? `<div class="k">Week ${curW}</div><h2>This week</h2>
+      ${chips(wk.map(it => it.id))}
+      <div><h3>Coming up</h3><ul class="up">${soon.map(row).join('') || '<li class="note">Nothing left on the schedule.</li>'}</ul></div>
+      <p class="note">Select any button on the board for its links, readings and due date. Select a lecture to see which homework, quiz and exam use it.</p>`
+      : `<h2>${esc(D.term)}</h2><p class="note">Select any button on the board for its links, readings and due date.</p>`;
+  }
+  p.querySelectorAll('[data-go]').forEach(b => b.onclick = () => pick(b.dataset.go));
+  const c = p.querySelector('#clr'); if (c) c.onclick = () => pick(null);
+  const sheet = window.innerWidth <= 960 && !!(sel || selWeek || filt || selMod);
+  p.classList.toggle('sheet', sheet); $('#scrim').hidden = !sheet;
+  if (sheet) { p.insertAdjacentHTML('afterbegin', '<button class="shx" id="shx" aria-label="Close">×</button>'); $('#shx').onclick = clearAll; p.scrollTop = 0; }
+}
+function clearAll(){
+  sel = null; selWeek = null; filt = null; selMod = null;
+  markWeek(); markMod(); applySel(); renderTools(); renderPanel();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+}
+
+function applySel(){
+  const f = $('#feed'); f.classList.toggle('focus', !!sel);
+  const rel = sel ? new Set([...byId[sel].out, ...byId[sel].inc]) : new Set();
+  f.querySelectorAll('.it').forEach(el => {
+    const id = el.dataset.id;
+    el.classList.toggle('sel', id === sel);
+    el.classList.toggle('rel', rel.has(id));
+    el.classList.toggle('on', id === sel || rel.has(id));
+  });
+}
+const stripH = () => $('#strip').offsetHeight;
+function scrollToEl(el, smooth){
+  const r = el.getBoundingClientRect(), top = stripH();
+  if (r.top >= top + 8 && r.bottom <= window.innerHeight) return;
+  window.scrollTo({top: window.scrollY + r.top - top - 16, behavior: smooth ? 'smooth' : 'auto'});
+}
+function goWeek(w, smooth){
+  if (isClosed(w)) { opened[w] = true; renderFeed(); }
+  const c = document.getElementById('wk' + w); if (!c) return;
+  window.scrollTo({top: window.scrollY + c.getBoundingClientRect().top - stripH() - 12, behavior: smooth ? 'smooth' : 'auto'});
+}
+function markVisible(){
+  const top = stripH() + 20; let vis = null;
+  for (const c of document.querySelectorAll('.wc')) { if (c.getBoundingClientRect().bottom > top) { vis = c.dataset.w; break; } }
+  document.querySelectorAll('.seg').forEach(s => s.classList.toggle('vis', s.dataset.w === vis));
+}
+const setSh = () => document.documentElement.style.setProperty('--sh', stripH() + 'px');
+window.addEventListener('resize', setSh);
+let raf = 0;
+window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; markVisible(); }); }, {passive:true});
+
+function markWeek(){
+  document.querySelectorAll('.wc').forEach(c => c.classList.toggle('wsel', +c.dataset.w === selWeek));
+  document.querySelectorAll('.wt').forEach(b => b.setAttribute('aria-pressed', +b.dataset.wk === selWeek));
+  document.querySelectorAll('.seg').forEach(s => s.classList.toggle('wsel', +s.dataset.w === selWeek));
+}
+function markMod(){
+  document.querySelectorAll('.modhd').forEach(h => h.classList.toggle('msel', h.id === 'mh-' + selMod));
+  document.querySelectorAll('.mt').forEach(b => b.setAttribute('aria-pressed', b.dataset.mod === selMod));
+}
+function goMod(k){
+  const h = document.getElementById('mh-' + k); if (!h) return;
+  window.scrollTo({top: window.scrollY + h.getBoundingClientRect().top - stripH() - 12, behavior: 'smooth'});
+}
+function pickMod(k, keep){
+  selMod = k && (keep || selMod !== k) && MODS[k] ? k : null;
+  sel = null; selWeek = null; if (filt) { filt = null; renderTools(); }
+  markWeek(); markMod(); applySel(); renderPanel();
+  try { history.replaceState(null, '', selMod ? '#' + selMod : location.pathname + location.search); } catch(e){}
+}
+function pickFilter(t){
+  filt = filt === t ? null : t;
+  sel = null; selWeek = null; selMod = null; markWeek(); markMod(); applySel(); renderTools(); renderPanel();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+}
+function pickWeek(w, keep){
+  selWeek = w && (keep || selWeek !== w) ? w : null;
+  if (selWeek) { selMod = null; markMod(); }
+  if (selWeek && filt) { filt = null; renderTools(); }
+  sel = null; applySel(); markWeek(); renderPanel();
+  try { history.replaceState(null, '', selWeek ? '#wk' + selWeek : location.pathname + location.search); } catch(e){}
+}
+function pick(id, fromHash, fromFeed){
+  if (id && MODS[id] && !MODS[id][5]) { pickMod(id, true); if (fromHash) goMod(id); return; }
+  const hw = /^wk(\d+)$/.exec(id || '');
+  if (hw && +hw[1] >= 1 && +hw[1] <= D.weeks) { pickWeek(+hw[1], true); if (fromHash) goWeek(+hw[1], false); return; }
+  sel = id && byId[id] ? id : null;
+  if (sel || !id) { selWeek = null; selMod = null; markWeek(); markMod(); }
+  if (sel && isClosed(byId[sel].w)) { opened[byId[sel].w] = true; renderFeed(); }
+  applySel(); renderPanel();
+  if (!fromHash) { try { history.replaceState(null, '', sel ? '#' + sel : location.pathname + location.search); } catch(e){} }
+  if (sel) {
+    if (window.innerWidth > 960 && !fromFeed) { const el = $(`#feed .it[data-id="${sel}"]`); if (el) scrollToEl(el, !fromHash); }
+  }
+}
+$('#scrim').onclick = clearAll;
+let lastW = window.innerWidth;
+window.addEventListener('resize', () => { if ((lastW <= 960) !== (window.innerWidth <= 960)) renderPanel(); lastW = window.innerWidth; });
+$('#jump').onclick = () => { pick(null); goWeek(curW, true); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (sel || selWeek || filt || selMod)) clearAll(); });
+window.addEventListener('hashchange', () => pick(location.hash.slice(1), true));
+
+renderTools(); renderTrack(); renderFeed(); setSh();
+pick(location.hash.slice(1), true);
+}
+</script>
+</body>
+</html>
